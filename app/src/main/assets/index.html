@@ -16758,237 +16758,7 @@ html body :is(#custom-modal-overlay, #crop-modal-overlay).tng-am-classic-modal.t
               .replace(/viết cho tôi một đoạn code html\/css tạo:/i, "")
               .trim();
             if (feature) {
-              let codeStr = `<!DOCTYPE html>\n<html lang="vi">\n<head>\n  <style>\n body{font-family: 'Segoe UI',Tahoma,sans-serif;text-align: center;margin-top: 50px;background-color: #121212;color: #ffffff;}\n .box{background: #1e1e2f;padding: 20px 40px;border-radius: 12px;display: inline-block;box-shadow: 0 4px 15px rgba(0,0,0,0.5);}\n .btn{background: #4285f4;color: #fff;padding: 10px 20px;border: none;border-radius: 8px;cursor: pointer;font-size: 16px;transition: 0.3s;margin-top: 15px;}\n .btn:hover{background: #3367d6;}\n</style>\n</head>\n<body>\n  <div class="box">\n    <h2>${feature}</h2>\n    <p>Giao diện được tạo bởi TNG AI 1.0</p>\n    <button class="btn">Khởi động</button>\n  </div>\n
-    <script id="tng-android-native-bridge">
-      (function () {
-        if (window.__tngAndroidBridgeInit) return;
-        window.__tngAndroidBridgeInit = true;
-
-        const hasBridge = () =>
-          typeof window.TngAndroidBridge !== "undefined" &&
-          window.TngAndroidBridge !== null;
-
-        // 1. Đồng bộ màu thanh trạng thái & thanh điều hướng Android theo giao diện Sáng/Tối
-        const syncAndroidBars = () => {
-          if (!hasBridge() || typeof window.TngAndroidBridge.setTheme !== "function") return;
-          try {
-            const theme =
-              document.documentElement.getAttribute("data-theme") ||
-              document.body.getAttribute("data-theme") ||
-              localStorage.getItem("tng_theme") ||
-              "dark";
-            window.TngAndroidBridge.setTheme(theme === "light");
-          } catch (_) {}
-        };
-
-        try {
-          const obs = new MutationObserver(syncAndroidBars);
-          obs.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ["data-theme"],
-          });
-          if (document.body) {
-            obs.observe(document.body, {
-              attributes: true,
-              attributeFilter: ["data-theme"],
-            });
-          }
-        } catch (_) {}
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", syncAndroidBars, { once: true });
-        } else {
-          syncAndroidBars();
-        }
-        setTimeout(syncAndroidBars, 400);
-
-        // 2. Xử lý nút Back vật lý / cử chỉ vuốt quay lại của Android
-        window.__tngHandleAndroidBack = function () {
-          try {
-            // Đóng hộp thoại inline trên cùng
-            const inlineIds = [
-              "tng-alert-modal-v27",
-              "tng-copy-alert-modal",
-              "tng-media-alert",
-              "tng-alert-routine-v37",
-              "note-saved-modal",
-              "liquid-color-modal",
-              "custom-child-add-modal",
-              "custom-add-modal",
-              "custom-child-manage-modal",
-              "custom-manage-modal",
-              "custom-detail-modal",
-              "custom-dob-modal",
-              "custom-gender-modal",
-            ];
-            for (let i = 0; i < inlineIds.length; i++) {
-              const el = document.getElementById(inlineIds[i]);
-              if (el && el.style.pointerEvents !== "none" && el.style.opacity !== "0") {
-                if (typeof window.closeCustomPopup === "function" && inlineIds[i].startsWith("custom-")) {
-                  window.closeCustomPopup(inlineIds[i]);
-                } else {
-                  const btn = el.querySelector("button");
-                  if (btn) btn.click();
-                  else el.remove();
-                }
-                return true;
-              }
-            }
-
-            // Đóng các modal overlay lớn
-            const cropOv = document.getElementById("crop-modal-overlay");
-            if (cropOv && cropOv.classList.contains("show")) {
-              if (typeof closeCropModal === "function") closeCropModal();
-              else cropOv.classList.remove("show");
-              return true;
-            }
-            const customOv = document.getElementById("custom-modal-overlay");
-            if (customOv && customOv.classList.contains("show")) {
-              if (typeof closeCustomModal === "function") closeCustomModal();
-              else customOv.classList.remove("show");
-              return true;
-            }
-            const viewerOv = document.getElementById("viewer-modal");
-            if (viewerOv && viewerOv.classList.contains("show")) {
-              if (typeof window.closeViewer === "function") window.closeViewer();
-              else viewerOv.classList.remove("show");
-              return true;
-            }
-            const mbReader = document.getElementById("tng-mailbox-reader-modal");
-            if (mbReader && mbReader.classList.contains("show")) {
-              if (typeof window.closeMailboxReader === "function") window.closeMailboxReader();
-              else mbReader.classList.remove("show");
-              return true;
-            }
-            const mbModal = document.getElementById("tng-mailbox-modal");
-            if (mbModal && mbModal.classList.contains("show")) {
-              if (typeof window.toggleMailbox === "function") window.toggleMailbox(null, true);
-              else mbModal.classList.remove("show");
-              return true;
-            }
-            const notifModal = document.getElementById("tng-notif-modal");
-            if (notifModal && notifModal.classList.contains("show")) {
-              if (typeof window.__tngCloseNotifClean === "function") window.__tngCloseNotifClean();
-              else notifModal.classList.remove("show");
-              return true;
-            }
-            const wxOv = document.getElementById("tng-app-weather");
-            if (wxOv && wxOv.classList.contains("show")) {
-              if (typeof window.closeWeatherApp === "function") window.closeWeatherApp();
-              else wxOv.classList.remove("show");
-              return true;
-            }
-            const calOv = document.getElementById("tng-app-calendar");
-            if (calOv && calOv.classList.contains("show")) {
-              if (typeof window.closeCalendarApp === "function") window.closeCalendarApp();
-              else calOv.classList.remove("show");
-              return true;
-            }
-            const clkOv = document.getElementById("tng-app-clock");
-            if (clkOv && clkOv.classList.contains("show")) {
-              if (typeof window.closeClockApp === "function") window.closeClockApp();
-              else clkOv.classList.remove("show");
-              return true;
-            }
-            const liveOv = document.getElementById("live-screen");
-            if (liveOv && liveOv.classList.contains("show")) {
-              if (typeof endLive === "function") endLive();
-              else liveOv.classList.remove("show");
-              return true;
-            }
-            const noteOv = document.getElementById("notebook-overlay");
-            if (noteOv && noteOv.classList.contains("show")) {
-              if (typeof closeNoteEditor === "function") closeNoteEditor();
-              else noteOv.classList.remove("show");
-              return true;
-            }
-            const spOv = document.getElementById("settings-page-overlay");
-            if (spOv && spOv.classList.contains("show")) {
-              if (typeof closeSettingPage === "function") closeSettingPage();
-              else spOv.classList.remove("show");
-              return true;
-            }
-
-            // Đóng menu nổi
-            const openMenus = document.querySelectorAll(
-              "#acc-modal.show, #set-menu.show, .drop-menu.show, .hist-options-menu.show, .ai-options-menu.show"
-            );
-            if (openMenus.length > 0) {
-              if (typeof window.__tngCloseAllFloatingMenus === "function") {
-                window.__tngCloseAllFloatingMenus(null);
-              } else {
-                openMenus.forEach((m) => m.classList.remove("show"));
-              }
-              return true;
-            }
-
-            // Đóng Sidebar trên điện thoại
-            const sb = document.getElementById("sidebar");
-            if (sb && sb.classList.contains("open") && window.innerWidth <= 768) {
-              if (typeof toggleMenu === "function") toggleMenu();
-              else {
-                sb.classList.remove("open");
-                const ovSb = document.getElementById("sb-overlay");
-                if (ovSb) ovSb.classList.remove("show");
-              }
-              return true;
-            }
-
-            // Nếu đang ở chế độ Tìm kiếm / Nội dung của tôi / Tất cả sổ ghi chú / Chat -> quay về Trang chủ
-            const homeView = document.getElementById("home");
-            if (homeView && getComputedStyle(homeView).display === "none") {
-              if (typeof newChat === "function") {
-                newChat();
-                return true;
-              }
-            }
-          } catch (_) {}
-          return false;
-        };
-
-        // 3. Hỗ trợ tải tệp dạng blob: / data: trực tiếp xuống thư mục Downloads của Android
-        document.addEventListener(
-          "click",
-          function (ev) {
-            if (!hasBridge() || typeof window.TngAndroidBridge.saveBase64File !== "function") return;
-            const a = ev.target && ev.target.closest ? ev.target.closest("a[download]") : null;
-            if (!a || !a.href) return;
-            const href = a.href;
-            const fileName = a.getAttribute("download") || "TNG_AI_file";
-            if (href.startsWith("data:")) {
-              ev.preventDefault();
-              const comma = href.indexOf(",");
-              const meta = href.substring(5, comma);
-              const mime = meta.split(";")[0] || "application/octet-stream";
-              const b64 = href.substring(comma + 1);
-              window.TngAndroidBridge.saveBase64File(b64, fileName, mime);
-            } else if (href.startsWith("blob:")) {
-              ev.preventDefault();
-              fetch(href)
-                .then((r) => r.blob())
-                .then((blob) => {
-                  const reader = new FileReader();
-                  reader.onloadend = () => {
-                    const res = String(reader.result || "");
-                    const idx = res.indexOf(",");
-                    if (idx !== -1) {
-                      window.TngAndroidBridge.saveBase64File(
-                        res.substring(idx + 1),
-                        fileName,
-                        blob.type || "application/octet-stream"
-                      );
-                    }
-                  };
-                  reader.readAsDataURL(blob);
-                })
-                .catch(() => {});
-            }
-          },
-          true
-        );
-      })();
-    </script>
-
-  </body>\n</html>`;
+              let codeStr = `<!DOCTYPE html>\n<html lang="vi">\n<head>\n  <style>\n body{font-family: 'Segoe UI',Tahoma,sans-serif;text-align: center;margin-top: 50px;background-color: #121212;color: #ffffff;}\n .box{background: #1e1e2f;padding: 20px 40px;border-radius: 12px;display: inline-block;box-shadow: 0 4px 15px rgba(0,0,0,0.5);}\n .btn{background: #4285f4;color: #fff;padding: 10px 20px;border: none;border-radius: 8px;cursor: pointer;font-size: 16px;transition: 0.3s;margin-top: 15px;}\n .btn:hover{background: #3367d6;}\n</style>\n</head>\n<body>\n  <div class="box">\n    <h2>${feature}</h2>\n    <p>Giao diện được tạo bởi TNG AI 1.0</p>\n    <button class="btn">Khởi động</button>\n  </div>\n</body>\n</html>`;
               let escCode = codeStr
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
@@ -64644,5 +64414,230 @@ html body :is(#custom-modal-overlay, #crop-modal-overlay).tng-am-classic-modal.t
       })();
     </script>
     <style id="tng-v256-tail-glass-guard">@media (max-width: 768px),(hover: none) and (pointer: coarse){html body #viewer-modal:is(.show,.tng-ov-closing):has(.tng-ios-music-card)::before{backdrop-filter: blur(11.5px) saturate(155%) !important;-webkit-backdrop-filter: blur(11.5px) saturate(155%) !important;}html body #viewer-modal .tng-ios-music-card{backdrop-filter: blur(28px) saturate(160%) !important;-webkit-backdrop-filter: blur(28px) saturate(160%) !important;}html body #viewer-modal .tng-mp-output-pill{backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;-webkit-backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;}}</style>
+
+    <script id="tng-android-native-bridge">
+      (function () {
+        if (window.__tngAndroidBridgeInit) return;
+        window.__tngAndroidBridgeInit = true;
+
+        const hasBridge = () =>
+          typeof window.TngAndroidBridge !== "undefined" &&
+          window.TngAndroidBridge !== null;
+
+        // 1. Đồng bộ màu thanh trạng thái & thanh điều hướng Android theo giao diện Sáng/Tối
+        const syncAndroidBars = () => {
+          if (!hasBridge() || typeof window.TngAndroidBridge.setTheme !== "function") return;
+          try {
+            const theme =
+              document.documentElement.getAttribute("data-theme") ||
+              (document.body && document.body.getAttribute("data-theme")) ||
+              localStorage.getItem("tng_theme") ||
+              "dark";
+            window.TngAndroidBridge.setTheme(theme === "light");
+          } catch (_) {}
+        };
+
+        try {
+          const obs = new MutationObserver(syncAndroidBars);
+          obs.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+          });
+          if (document.body) {
+            obs.observe(document.body, {
+              attributes: true,
+              attributeFilter: ["data-theme"],
+            });
+          }
+        } catch (_) {}
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", syncAndroidBars, { once: true });
+        } else {
+          syncAndroidBars();
+        }
+        setTimeout(syncAndroidBars, 400);
+
+        // 2. Xử lý nút Back vật lý / cử chỉ vuốt quay lại của Android
+        window.__tngHandleAndroidBack = function () {
+          try {
+            const inlineIds = [
+              "tng-alert-modal-v27",
+              "tng-copy-alert-modal",
+              "tng-media-alert",
+              "tng-alert-routine-v37",
+              "note-saved-modal",
+              "liquid-color-modal",
+              "custom-child-add-modal",
+              "custom-add-modal",
+              "custom-child-manage-modal",
+              "custom-manage-modal",
+              "custom-detail-modal",
+              "custom-dob-modal",
+              "custom-gender-modal",
+            ];
+            for (let i = 0; i < inlineIds.length; i++) {
+              const el = document.getElementById(inlineIds[i]);
+              if (el && el.style.pointerEvents !== "none" && el.style.opacity !== "0") {
+                if (typeof window.closeCustomPopup === "function" && inlineIds[i].startsWith("custom-")) {
+                  window.closeCustomPopup(inlineIds[i]);
+                } else {
+                  const btn = el.querySelector("button");
+                  if (btn) btn.click();
+                  else el.remove();
+                }
+                return true;
+              }
+            }
+
+            const cropOv = document.getElementById("crop-modal-overlay");
+            if (cropOv && cropOv.classList.contains("show")) {
+              if (typeof closeCropModal === "function") closeCropModal();
+              else cropOv.classList.remove("show");
+              return true;
+            }
+            const customOv = document.getElementById("custom-modal-overlay");
+            if (customOv && customOv.classList.contains("show")) {
+              if (typeof closeCustomModal === "function") closeCustomModal();
+              else customOv.classList.remove("show");
+              return true;
+            }
+            const viewerOv = document.getElementById("viewer-modal");
+            if (viewerOv && viewerOv.classList.contains("show")) {
+              if (typeof window.closeViewer === "function") window.closeViewer();
+              else viewerOv.classList.remove("show");
+              return true;
+            }
+            const mbReader = document.getElementById("tng-mailbox-reader-modal");
+            if (mbReader && mbReader.classList.contains("show")) {
+              if (typeof window.closeMailboxReader === "function") window.closeMailboxReader();
+              else mbReader.classList.remove("show");
+              return true;
+            }
+            const mbModal = document.getElementById("tng-mailbox-modal");
+            if (mbModal && mbModal.classList.contains("show")) {
+              if (typeof window.toggleMailbox === "function") window.toggleMailbox(null, true);
+              else mbModal.classList.remove("show");
+              return true;
+            }
+            const notifModal = document.getElementById("tng-notif-modal");
+            if (notifModal && notifModal.classList.contains("show")) {
+              if (typeof window.__tngCloseNotifClean === "function") window.__tngCloseNotifClean();
+              else notifModal.classList.remove("show");
+              return true;
+            }
+            const wxOv = document.getElementById("tng-app-weather");
+            if (wxOv && wxOv.classList.contains("show")) {
+              if (typeof window.closeWeatherApp === "function") window.closeWeatherApp();
+              else wxOv.classList.remove("show");
+              return true;
+            }
+            const calOv = document.getElementById("tng-app-calendar");
+            if (calOv && calOv.classList.contains("show")) {
+              if (typeof window.closeCalendarApp === "function") window.closeCalendarApp();
+              else calOv.classList.remove("show");
+              return true;
+            }
+            const clkOv = document.getElementById("tng-app-clock");
+            if (clkOv && clkOv.classList.contains("show")) {
+              if (typeof window.closeClockApp === "function") window.closeClockApp();
+              else clkOv.classList.remove("show");
+              return true;
+            }
+            const liveOv = document.getElementById("live-screen");
+            if (liveOv && liveOv.classList.contains("show")) {
+              if (typeof endLive === "function") endLive();
+              else liveOv.classList.remove("show");
+              return true;
+            }
+            const noteOv = document.getElementById("notebook-overlay");
+            if (noteOv && noteOv.classList.contains("show")) {
+              if (typeof closeNoteEditor === "function") closeNoteEditor();
+              else noteOv.classList.remove("show");
+              return true;
+            }
+            const spOv = document.getElementById("settings-page-overlay");
+            if (spOv && spOv.classList.contains("show")) {
+              if (typeof closeSettingPage === "function") closeSettingPage();
+              else spOv.classList.remove("show");
+              return true;
+            }
+
+            const openMenus = document.querySelectorAll(
+              "#acc-modal.show, #set-menu.show, .drop-menu.show, .hist-options-menu.show, .ai-options-menu.show"
+            );
+            if (openMenus.length > 0) {
+              if (typeof window.__tngCloseAllFloatingMenus === "function") {
+                window.__tngCloseAllFloatingMenus(null);
+              } else {
+                openMenus.forEach((m) => m.classList.remove("show"));
+              }
+              return true;
+            }
+
+            const sb = document.getElementById("sidebar");
+            if (sb && sb.classList.contains("open") && window.innerWidth <= 768) {
+              if (typeof toggleMenu === "function") toggleMenu();
+              else {
+                sb.classList.remove("open");
+                const ovSb = document.getElementById("sb-overlay");
+                if (ovSb) ovSb.classList.remove("show");
+              }
+              return true;
+            }
+
+            const homeView = document.getElementById("home");
+            if (homeView && getComputedStyle(homeView).display === "none") {
+              if (typeof newChat === "function") {
+                newChat();
+                return true;
+              }
+            }
+          } catch (_) {}
+          return false;
+        };
+
+        // 3. Hỗ trợ tải tệp dạng blob: / data: trực tiếp xuống thư mục Downloads/TNG AI
+        document.addEventListener(
+          "click",
+          function (ev) {
+            if (!hasBridge() || typeof window.TngAndroidBridge.saveBase64File !== "function") return;
+            const a = ev.target && ev.target.closest ? ev.target.closest("a[download]") : null;
+            if (!a || !a.href) return;
+            const href = a.href;
+            const fileName = a.getAttribute("download") || "TNG_AI_file";
+            if (href.startsWith("data:")) {
+              ev.preventDefault();
+              const comma = href.indexOf(",");
+              const meta = href.substring(5, comma);
+              const mime = meta.split(";")[0] || "application/octet-stream";
+              const b64 = href.substring(comma + 1);
+              window.TngAndroidBridge.saveBase64File(b64, fileName, mime);
+            } else if (href.startsWith("blob:")) {
+              ev.preventDefault();
+              fetch(href)
+                .then((r) => r.blob())
+                .then((blob) => {
+                  const reader = new FileReader();
+                  reader.onloadend = () => {
+                    const res = String(reader.result || "");
+                    const idx = res.indexOf(",");
+                    if (idx !== -1) {
+                      window.TngAndroidBridge.saveBase64File(
+                        res.substring(idx + 1),
+                        fileName,
+                        blob.type || "application/octet-stream"
+                      );
+                    }
+                  };
+                  reader.readAsDataURL(blob);
+                })
+                .catch(() => {});
+            }
+          },
+          true
+        );
+      })();
+    </script>
+
 </body>
 </html>

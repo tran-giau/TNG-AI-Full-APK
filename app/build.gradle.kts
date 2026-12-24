@@ -11,8 +11,8 @@ android {
         applicationId = "com.tngai.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 256
-        versionName = "1.0.256"
+        versionCode = 257
+        versionName = "1.0.257"
     }
 
     buildTypes {

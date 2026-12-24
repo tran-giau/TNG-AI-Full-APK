@@ -34,7 +34,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.File
@@ -42,6 +44,7 @@ import java.io.FileOutputStream
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermissionRequest: PermissionRequest? = null
@@ -102,16 +105,26 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Giữ nguyên tỷ lệ an toàn dưới thanh trạng thái & trên thanh điều hướng + hỗ trợ bàn phím co giãn chuẩn
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         applySystemBarsTheme(isLight = false)
 
-        val container = FrameLayout(this).apply {
+        rootContainer = FrameLayout(this).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
             setBackgroundColor(Color.parseColor("#090A0F"))
+        }
+
+        // Xử lý an toàn vùng Status Bar / Camera đục lỗ / Thanh cử chỉ & Bàn phím trên Android 15 (targetSdk 35)
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val sysBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val bottomPad = maxOf(sysBars.bottom, ime.bottom)
+            view.setPadding(sysBars.left, sysBars.top, sysBars.right, bottomPad)
+            insets
         }
 
         webView = WebView(this).apply {
@@ -126,14 +139,12 @@ class MainActivity : AppCompatActivity() {
             isHorizontalScrollBarEnabled = false
         }
 
-        container.addView(webView)
-        setContentView(container)
+        rootContainer.addView(webView)
+        setContentView(rootContainer)
 
         configureWebView()
         setupBackNavigation()
 
-        // Phục vụ trực tiếp TNGAI_256.html qua HTTPS nội bộ (https://appassets.androidplatform.net/assets/index.html)
-        // Giúp localStorage, Cache API, Speech, MediaDevices, Fetch hoạt động 100% như web thật!
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
     }
 
@@ -348,6 +359,9 @@ class MainActivity : AppCompatActivity() {
         val bgColor = Color.parseColor(if (isLight) "#E9F0FA" else "#090A0F")
         window.statusBarColor = bgColor
         window.navigationBarColor = bgColor
+        if (::rootContainer.isInitialized) {
+            rootContainer.setBackgroundColor(bgColor)
+        }
         val insetsCtrl = WindowInsetsControllerCompat(window, window.decorView)
         insetsCtrl.isAppearanceLightStatusBars = isLight
         insetsCtrl.isAppearanceLightNavigationBars = isLight
