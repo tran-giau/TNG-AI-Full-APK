@@ -24591,7 +24591,7 @@ html body :is(#custom-modal-overlay, #crop-modal-overlay).tng-am-classic-modal.t
             let rightPos = window.innerWidth - rect.right - 10;
 
             overlay.innerHTML = `
-                <div class="tng-rp-menu" style="position: absolute; top: ${topPos}px; right: ${rightPos}px; background: rgba(30, 31, 38, 0.95); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); transform-origin: top right; transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; display: flex; flex-direction: column; min-width: 150px;">
+                <div class="tng-rp-menu" style="position: absolute; top: ${topPos}px; right: ${rightPos}px; background: linear-gradient(152deg, rgba(255,255,255,0.108) 0%, rgba(255,255,255,0.021) 43%, rgba(168,199,250,0.058) 100%), linear-gradient(162deg, rgba(22,26,41,0.72) 0%, rgba(14,17,28,0.78) 100%); border: 1px solid rgba(255,255,255,0.22); border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); transform-origin: top right; transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; display: flex; flex-direction: column; min-width: 150px;">
                     <div class="tng-hd-opt" onclick="openHanhDongForm('${id}', event);">
                         <span class="tng-hd-opt-inner">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -64413,6 +64413,198 @@ html body :is(#custom-modal-overlay, #crop-modal-overlay).tng-am-classic-modal.t
         );
       })();
     </script>
+    
+    <style id="tng-v257-mobile-smooth-and-3dot-glass">
+      /* V257: Đồng bộ độ trong suốt chuẩn PC cho toàn bộ menu 3 chấm + Tối ưu GPU chống giật lag trên điện thoại */
+      @media (max-width: 768px), (hover: none) and (pointer: coarse) {
+        /* 1. Khôi phục độ trong suốt chuẩn PC cho tất cả menu 3 chấm (Lịch sử, Ghi chú, Tệp, Tin nhắn AI, Header 3 chấm)
+              Gỡ bỏ xung đột nested backdrop-filter trên Mobile WebView/Chrome vốn làm menu bị đục đặc và tụt FPS */
+        html body .hist-options-menu,
+        html body #hist-options-menu,
+        html body #note-options-menu,
+        html body #file-options-menu,
+        html body .ai-options-menu,
+        html body #tng-hd-menu-overlay-v37 > div,
+        html body #tng-hd-menu-overlay-v37 > .tng-rp-menu {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.115) 0%,
+              rgba(255, 255, 255, 0.024) 44%,
+              rgba(168, 199, 250, 0.062) 100%
+            ),
+            linear-gradient(
+              162deg,
+              rgba(22, 26, 41, 0.70) 0%,
+              rgba(14, 17, 28, 0.76) 100%
+            ) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          border: 1px solid rgba(255, 255, 255, 0.22) !important;
+          box-shadow:
+            0 16px 34px -8px rgba(0, 0, 0, 0.50),
+            inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+        }
+
+        html body[data-theme="light"] .hist-options-menu,
+        html body[data-theme="light"] #hist-options-menu,
+        html body[data-theme="light"] #note-options-menu,
+        html body[data-theme="light"] #file-options-menu,
+        html body[data-theme="light"] .ai-options-menu,
+        html body[data-theme="light"] #tng-hd-menu-overlay-v37 > div,
+        html body[data-theme="light"] #tng-hd-menu-overlay-v37 > .tng-rp-menu {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.78) 0%,
+              rgba(244, 249, 255, 0.75) 52%,
+              rgba(240, 246, 255, 0.80) 100%
+            ) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          border: 1px solid rgba(15, 23, 42, 0.12) !important;
+          box-shadow:
+            0 14px 30px -8px rgba(15, 23, 42, 0.16),
+            inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+        }
+
+        /* 2. Bỏ backdrop-filter trên các danh sách thẻ lặp & chip trên điện thoại (giảm ~80% tải GPU khi cuộn)
+              nhưng giữ nguyên nền kính mờ nhẹ và viền sáng để giao diện vẫn sang trọng */
+        html body .chips .chip,
+        html body #my-content-body .mc-item-wrap:not(.mc-img-card),
+        html body #my-content-body .mc-learned-row,
+        html body #my-content-body .mc-empty-card,
+        html body #my-content-body .mc-file-square,
+        html body #all-notes-grid .note-card,
+        html body #search-view .sv-item {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        /* 3. Giảm bán kính blur trên các thành phần nổi chính để GPU điện thoại đạt 60-120fps ổn định */
+        html body .header.tng-hdr-scrolled::before,
+        html body button.tng-brand-pill,
+        html body .tng-header-right-pill,
+        html body .header .btn-out {
+          backdrop-filter: blur(10px) saturate(155%) !important;
+          -webkit-backdrop-filter: blur(10px) saturate(155%) !important;
+        }
+
+        html body .input-box,
+        html body #multi-action-bar.multi-action-bar {
+          backdrop-filter: blur(12px) saturate(160%) !important;
+          -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+        }
+
+        html body .sidebar:is(.open, .tng-sb-moving) {
+          backdrop-filter: blur(10px) saturate(150%) !important;
+          -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+        }
+
+        html body .drop-menu:is(.show, .tng-morph-active),
+        html body #set-menu.set-menu:is(.show, .tng-morph-active),
+        html body #acc-modal.account-modal:is(.show, .tng-morph-active),
+        html body #notebook-overlay #custom-dropdown-menu:is(.show, .tng-morph-active),
+        html body .tng-rp-list {
+          backdrop-filter: blur(10px) saturate(155%) !important;
+          -webkit-backdrop-filter: blur(10px) saturate(155%) !important;
+        }
+
+        /* 4. Tắt hoàn toàn backdrop-filter & will-change trên mọi menu đang ẩn để giải phóng VRAM */
+        html body .drop-menu:not(.show):not(.tng-morph-active),
+        html body #set-menu.set-menu:not(.show):not(.tng-morph-active),
+        html body #acc-modal.account-modal:not(.show):not(.tng-morph-active),
+        html body .hist-options-menu:not(.show):not(.tng-morph-active),
+        html body .ai-options-menu:not(.show):not(.tng-morph-active),
+        html body #notebook-overlay #custom-dropdown-menu:not(.show):not(.tng-morph-active) {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          will-change: auto !important;
+        }
+
+        /* 5. Tránh double-blur (blur chồng blur) khi mở hộp thoại: giữ blur nhẹ ở lớp phủ nền,
+              bỏ blur trùng lặp trên hộp thoại bên trong (riêng thẻ nhạc vẫn được tng-v256-tail-glass-guard bảo vệ) */
+        html body .settings-page-overlay:is(.show, .tng-ov-closing, .tng-ov-prep)::before,
+        html body .custom-modal-overlay:not(#viewer-modal):is(.show, .tng-ov-closing, .tng-ov-prep)::before,
+        html body .tng-modal-overlay:is(.show, .tng-ov-closing, .tng-ov-prep)::before,
+        html body .tng-mailbox-overlay:is(.show, .tng-ov-closing, .tng-ov-prep)::before,
+        html body #tng-notif-backdrop:is(.show, .tng-ov-closing, .tng-ov-prep),
+        html body #tng-perm-prompt-overlay:is(.show, .tng-ov-closing, .tng-ov-prep) {
+          backdrop-filter: blur(6px) saturate(130%) !important;
+          -webkit-backdrop-filter: blur(6px) saturate(130%) !important;
+        }
+
+        html body #custom-modal-overlay .custom-modal,
+        html body #crop-modal-overlay .custom-modal,
+        html body .tng-modal-box,
+        html body .tng-del-box,
+        html body .tng-del-hd-box,
+        html body .tng-alert-box,
+        html body .tng-saved-card,
+        html body .tng-tp-box,
+        html body #tng-alert-modal-v27 > div,
+        html body #tng-mailbox-confirm-modal .holiday-letter-reader,
+        html body #custom-gender-modal > div,
+        html body #custom-dob-modal > div,
+        html body #custom-detail-modal > div,
+        html body #custom-add-modal > div,
+        html body #custom-manage-modal > div,
+        html body #custom-child-add-modal > div,
+        html body #custom-child-manage-modal > div,
+        html body #liquid-color-modal > div {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        /* 6. Tạm dừng các animation vô hạn trên nền khi đang cuộn hoặc mở menu/overlay trên mobile */
+        html.tng-mob-scrolling .greeting h1,
+        html.tng-mob-scrolling #live-btn-home,
+        html.tng-mob-scrolling #live-btn-chat,
+        html.tng-mob-scrolling #send-btn-home,
+        html.tng-mob-scrolling #send-btn-chat,
+        html.tng-mob-scrolling .chips .chip:first-child .si-ic svg,
+        html.tng-mob-scrolling .header-right .upgrade-btn,
+        html.tng-mob-scrolling .header-right .upgrade-btn svg,
+        html.tng-mob-scrolling .input-box:focus-within::after,
+        html.tng-mob-scrolling .tng-lg-drop,
+        html.tng-mob-scrolling .tng-lg-flow,
+        html body.tng-overlay-open .greeting h1,
+        html body.tng-overlay-open #live-btn-home,
+        html body.tng-overlay-open #live-btn-chat,
+        html body.tng-overlay-open #send-btn-home,
+        html body.tng-overlay-open #send-btn-chat,
+        html body.tng-overlay-open .chips .chip:first-child .si-ic svg,
+        html body.tng-overlay-open .header-right .upgrade-btn,
+        html body.tng-overlay-open .header-right .upgrade-btn svg,
+        html body.tng-overlay-open .input-box:focus-within::after {
+          animation-play-state: paused !important;
+        }
+      }
+    </style>
+    <script id="tng-v257-mobile-perf-guard">
+      (function () {
+        if (window.__tngV257MobPerfInit) return;
+        window.__tngV257MobPerfInit = true;
+        const docEl = document.documentElement;
+        let scrollOffTimer = 0;
+
+        const markScrolling = () => {
+          if (window.innerWidth > 768 && !docEl.classList.contains("tng-touch-device")) return;
+          if (!docEl.classList.contains("tng-mob-scrolling")) {
+            docEl.classList.add("tng-mob-scrolling");
+          }
+          if (scrollOffTimer) clearTimeout(scrollOffTimer);
+          scrollOffTimer = setTimeout(() => {
+            scrollOffTimer = 0;
+            docEl.classList.remove("tng-mob-scrolling");
+          }, 180);
+        };
+
+        window.addEventListener("scroll", markScrolling, { capture: true, passive: true });
+        window.addEventListener("touchmove", markScrolling, { capture: true, passive: true });
+      })();
+    </script>
+
     <style id="tng-v256-tail-glass-guard">@media (max-width: 768px),(hover: none) and (pointer: coarse){html body #viewer-modal:is(.show,.tng-ov-closing):has(.tng-ios-music-card)::before{backdrop-filter: blur(11.5px) saturate(155%) !important;-webkit-backdrop-filter: blur(11.5px) saturate(155%) !important;}html body #viewer-modal .tng-ios-music-card{backdrop-filter: blur(28px) saturate(160%) !important;-webkit-backdrop-filter: blur(28px) saturate(160%) !important;}html body #viewer-modal .tng-mp-output-pill{backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;-webkit-backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;}}</style>
 
     <script id="tng-android-native-bridge">
@@ -64638,6 +64830,5 @@ html body :is(#custom-modal-overlay, #crop-modal-overlay).tng-am-classic-modal.t
         );
       })();
     </script>
-
 </body>
 </html>
