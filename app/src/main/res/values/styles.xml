@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TngAi" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/tng_bg_dark</item>
+        <item name="android:statusBarColor">@color/tng_bg_dark</item>
+        <item name="android:navigationBarColor">@color/tng_bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <color name="tng_bg_dark">#090A0F</color>
+    <color name="tng_bg_light">#E9F0FA</color>
+</resources>
